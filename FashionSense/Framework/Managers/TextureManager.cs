@@ -3,6 +3,7 @@ using FashionSense.Framework.Models.Appearances;
 using FashionSense.Framework.Models.Appearances.Generic;
 using FashionSense.Framework.Models.Appearances.Hair;
 using FashionSense.Framework.Models.Appearances.Hat;
+using FashionSense.Framework.Models.Appearances.Pants;
 using FashionSense.Framework.Models.Appearances.Shirt;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -142,6 +143,14 @@ namespace FashionSense.Framework.Managers
             }
         }
 
+        private void HandleVanillaPantsDimensions(ParsedItemData itemData, PantsModel model)
+        {
+            if (model.StartingPosition is null)
+            {
+                model.StartingPosition = new Position() { X = itemData.SpriteIndex % 10 * 192, Y = itemData.SpriteIndex / 10 * 688 };
+            }
+        }
+
         private bool AttemptHandleExternalPack(AppearanceContentPack appearanceContentPack)
         {
             // Handle any appearances that may have been added externally
@@ -164,7 +173,7 @@ namespace FashionSense.Framework.Managers
             if (string.IsNullOrEmpty(appearanceContentPack.FromItemId) is false)
             {
                 var itemData = ItemRegistry.GetData(appearanceContentPack.FromItemId);
-                
+
                 appearanceContentPack.Name = itemData.DisplayName;
                 appearanceContentPack.TexturePath = itemData.TextureName;
 
@@ -249,6 +258,18 @@ namespace FashionSense.Framework.Managers
                     {
                         HandleVanillaShirtDimensions(itemData, shirtContentPack, shirtContentPack.BackShirt, spriteDimensions);
                     }
+                }
+                else if (appearanceContentPack is PantsContentPack pantsContentPack)
+                {
+                    pantsContentPack.FrontPants ??= new PantsModel() { DisableGrayscale = true };
+                    pantsContentPack.RightPants ??= new PantsModel() { DisableGrayscale = true };
+                    pantsContentPack.LeftPants ??= new PantsModel() { DisableGrayscale = true };
+                    pantsContentPack.BackPants ??= new PantsModel() { DisableGrayscale = true };
+
+                    HandleVanillaPantsDimensions(itemData, pantsContentPack.FrontPants);
+                    HandleVanillaPantsDimensions(itemData, pantsContentPack.RightPants);
+                    HandleVanillaPantsDimensions(itemData, pantsContentPack.LeftPants);
+                    HandleVanillaPantsDimensions(itemData, pantsContentPack.BackPants);
                 }
             }
 
