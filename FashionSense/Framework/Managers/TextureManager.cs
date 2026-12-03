@@ -9,6 +9,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.GameData.Pants;
 using StardewValley.ItemTypeDefinitions;
 using System;
 using System.Collections.Generic;
@@ -261,10 +262,15 @@ namespace FashionSense.Framework.Managers
                 }
                 else if (appearanceContentPack is PantsContentPack pantsContentPack)
                 {
-                    pantsContentPack.FrontPants ??= new PantsModel() { DisableGrayscale = true };
-                    pantsContentPack.RightPants ??= new PantsModel() { DisableGrayscale = true };
-                    pantsContentPack.LeftPants ??= new PantsModel() { DisableGrayscale = true };
-                    pantsContentPack.BackPants ??= new PantsModel() { DisableGrayscale = true };
+                    // Allow recolor for in-game pants that are dyeable or prismatic
+                    var pantsData = itemData.RawData as PantsData;
+                    bool isPrismatic = pantsData?.IsPrismatic is true;
+                    bool isColorLocked = pantsData?.CanBeDyed is not true && isPrismatic is false;
+
+                    pantsContentPack.FrontPants ??= new PantsModel() { DisableGrayscale = isColorLocked, IsPrismatic = isPrismatic };
+                    pantsContentPack.RightPants ??= new PantsModel() { DisableGrayscale = isColorLocked, IsPrismatic = isPrismatic };
+                    pantsContentPack.LeftPants ??= new PantsModel() { DisableGrayscale = isColorLocked, IsPrismatic = isPrismatic };
+                    pantsContentPack.BackPants ??= new PantsModel() { DisableGrayscale = isColorLocked, IsPrismatic = isPrismatic };
 
                     HandleVanillaPantsDimensions(itemData, pantsContentPack.FrontPants);
                     HandleVanillaPantsDimensions(itemData, pantsContentPack.RightPants);
