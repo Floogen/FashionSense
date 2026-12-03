@@ -91,6 +91,47 @@
           "FromItemId": "(H)ExampleAuthor.ContentPatcherForFashionSense/Hat/Actual Hat"
         }
       }
+    },
+
+    // Load in the in-game pants texture
+    {
+      "Action": "Load",
+      "Target": "Mods.PeacefulEnd.ContentPatcherForFashionSense.ActualPants",
+      "FromFile": "assets/actual_pants.png"
+    },
+    // Load in an in-game pants item, to use as Fashion Sense pants
+    // add pants data
+    {
+      "Action": "EditData",
+      "Target": "Data/Pants",
+      "Entries": {
+        "ExampleAuthor.ContentPatcherForFashionSense/Pants/Actual Pants": {
+          "Name": "ExampleAuthor.ContentPatcherForFashionSense.Pants.Actual Pants", // Unqualified ID of the in-game pants item, matching the key above
+          "DisplayName": "Actual Pants", // Translated item name used in-game and in the Hand Mirror
+          "Description": "An actual pair of pants.",
+          "Price": 50, // The price when purchased from shops
+          "Texture": "Mods.PeacefulEnd.ContentPatcherForFashionSense.ActualPants", // The asset name for the texture containing the pants' sprite
+          "SpriteIndex": 0, // The sprite's index in the spritesheet
+          "DefaultColor": "255 255 255", // The default pants color; vanilla uses 255 235 203 for a slight off-white tint
+          "CanBeDyed": false, // Whether the pants can be dyed
+          "IsPrismatic": false, // Whether the pants continuously shift colors
+          "CanChooseDuringCharacterCustomization": false // Whether the pants can be selected on the customization screen
+        }
+      }
+    },
+    // Load in the Fashion Sense Pants by using an existing in-game pants item
+    {
+      "Action": "EditData",
+      "Target": "Data/PeacefulEnd/FashionSense/PantsData",
+      "Entries": {
+        // The key should follow the format: PackId/PackType/Name
+        "ExampleAuthor.ContentPatcherForFashionSense/Pants/Test Pants": {
+          "Author": "ExampleAuthor", // The author name to display in the Hand Mirror when using the given Fashion Sense pack
+          "PackName": "FS Appearances via Content Patcher", // Name of the Fashion Sense pack (multiple appearances may be part of a pack)
+          "PackId": "ExampleAuthor.ContentPatcherForFashionSense", // ID of the Fashion Sense pack, usually the manifest ID of the manifest.json
+          "FromItemId": "(P)ExampleAuthor.ContentPatcherForFashionSense/Pants/Actual Pants" // Qualified ID of the in-game pants item
+        }
+      }
     }
   ]
 }
