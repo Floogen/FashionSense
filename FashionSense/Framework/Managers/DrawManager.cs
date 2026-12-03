@@ -156,6 +156,8 @@ namespace FashionSense.Framework.Managers
             switch (layer.AppearanceType)
             {
                 case IApi.Type.Pants:
+                    DrawPantsCustom(who, layer);
+                    break;
                 case IApi.Type.Shirt:
                 case IApi.Type.Accessory:
                 case IApi.Type.Hair:
@@ -312,9 +314,13 @@ namespace FashionSense.Framework.Managers
         private void DrawPantsVanilla(Farmer who)
         {
             who.GetDisplayPants(out var texture, out var pantsIndex);
-            Rectangle pants_rect = new Rectangle(DrawTool.FarmerSourceRectangle.X, DrawTool.FarmerSourceRectangle.Y, DrawTool.FarmerSourceRectangle.Width, DrawTool.FarmerSourceRectangle.Height);
-            pants_rect.X += pantsIndex % 10 * 192;
-            pants_rect.Y += pantsIndex / 10 * 688;
+            DrawPants(who, texture, new Point(pantsIndex % 10 * 192, pantsIndex / 10 * 688), Utility.MakeCompletelyOpaque(who.GetPantsColor()));
+        }
+
+        private void DrawPants(Farmer who, Texture2D texture, Point origin, Color tint)
+        {
+            Rectangle pants_rect = DrawTool.FarmerSourceRectangle;
+            pants_rect.Offset(origin);
 
             if (!who.IsMale)
             {
@@ -322,7 +328,7 @@ namespace FashionSense.Framework.Managers
             }
 
             int pantsOffsetY = _customBody is null ? 0 : AppearanceHelpers.GetHeightOffset(DrawTool.FarmerRenderer, _customBody, IApi.Type.Pants);
-            DrawTool.SpriteBatch.Draw(texture, DrawTool.Position + DrawTool.Origin + DrawTool.PositionOffset + new Vector2(0, pantsOffsetY), pants_rect, DrawTool.OverrideColor.Equals(Color.White) ? Utility.MakeCompletelyOpaque(who.GetPantsColor()) : DrawTool.OverrideColor, DrawTool.Rotation, DrawTool.Origin, 4f * DrawTool.Scale, DrawTool.AnimationFrame.flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, IncrementAndGetLayerDepth());
+            DrawTool.SpriteBatch.Draw(texture, DrawTool.Position + DrawTool.Origin + DrawTool.PositionOffset + new Vector2(0, pantsOffsetY), pants_rect, DrawTool.OverrideColor.Equals(Color.White) ? tint : DrawTool.OverrideColor, DrawTool.Rotation, DrawTool.Origin, 4f * DrawTool.Scale, DrawTool.AnimationFrame.flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, IncrementAndGetLayerDepth());
         }
 
         private void DrawSleevesVanilla(Farmer who)
@@ -629,6 +635,20 @@ namespace FashionSense.Framework.Managers
             if (model.HasSkinToneMask())
             {
                 DrawSkinToneMask(DrawTool.SpriteBatch, modelPack, model, _skinToneModel, _areColorMasksPendingRefresh, GetScaledPosition(DrawTool.Position, model, DrawTool.IsDrawingForUI) + DrawTool.Origin + DrawTool.PositionOffset + featureOffset, GetSourceRectangle(model, _appearanceTypeToAnimationModels), model.HasColorMask() ? Color.White : colorOverride is not null ? colorOverride.Value : modelColor, DrawTool.Rotation, DrawTool.Origin + new Vector2(positionOffset.X, positionOffset.Y), model.Scale * DrawTool.Scale, IncrementAndGetLayerDepth());
+            }
+        }
+
+        private void DrawPantsCustom(Farmer who, LayerData layer)
+        {
+            // Pants from external packs with in-game items draw as vanilla
+            if (layer.AppearanceModel.Pack is PantsContentPack pantsModelPack && pantsModelPack.IsLocalPack is false && !string.IsNullOrEmpty(pantsModelPack.FromItemId))
+            {
+                var start = layer.AppearanceModel.StartingPosition;
+                DrawPants(who, pantsModelPack.Texture, new Point(start.X, start.Y), DrawTool.AppearanceColor);
+            }
+            else
+            {
+                DrawAppearance(who, layer);
             }
         }
 
